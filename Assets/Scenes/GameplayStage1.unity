@@ -10812,6 +10812,10 @@ PrefabInstance:
       propertyPath: _scopeOverlay
       value: 
       objectReference: {fileID: 0}
+    - target: {fileID: 8141959312410174533, guid: 00e96ffc3d8d9474d88bafe58a1a8d61, type: 3}
+      propertyPath: _delayedTeleportDuration
+      value: 2.25
+      objectReference: {fileID: 0}
     - target: {fileID: 8269775824671779942, guid: 00e96ffc3d8d9474d88bafe58a1a8d61, type: 3}
       propertyPath: m_Layer
       value: 6

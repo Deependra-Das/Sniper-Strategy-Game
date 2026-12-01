@@ -1,7 +1,7 @@
 using SniperStrategyGame.Event;
-using SniperStrategyGame.Gameplay;
 using SniperStrategyGame.Main;
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -11,6 +11,14 @@ namespace SniperStrategyGame.Enemy
     {
         [SerializeField] protected float behaviourLoopInterval = 0.1f;
         [SerializeField] protected EnemyTypeEnum enemyType;
+        [SerializeField] private float _dissolveDuration = 2f;
+        [SerializeField] protected float _dissolveRate = 0.0125f;
+        [SerializeField] protected float _refreshRate = 0.025f;
+        [SerializeField] private List<Renderer> _renderers = new List<Renderer>();
+
+        private List<Material> _meshMaterials = new List<Material>();
+        private string _dissolvePropertyName = "_DissolveAmount";
+        private int _dissolvePropertyID;
 
         public EnemyTypeEnum EnemyType => enemyType;
         protected Animator animator;
@@ -23,6 +31,15 @@ namespace SniperStrategyGame.Enemy
         {
             agent = GetComponent<NavMeshAgent>();
             animator = GetComponent<Animator>();
+            _dissolvePropertyID = Shader.PropertyToID(_dissolvePropertyName);
+            
+            if(_renderers.Count > 0)
+            {
+                foreach (var renderer in _renderers)
+                {
+                    _meshMaterials.AddRange(renderer.materials);
+                }
+            }
         }
 
         protected virtual void SubscribeToEvents()
@@ -144,8 +161,7 @@ namespace SniperStrategyGame.Enemy
 
         protected virtual void HandleDeath()
         {
-            Cleanup();
-            eventBusServiceObj.Publish(new EnemyDiedEvent(this));
+            StartCoroutine(DeathCoroutine());
         }
 
         protected virtual void Cleanup()
@@ -169,6 +185,38 @@ namespace SniperStrategyGame.Enemy
             if (eventBusServiceObj != null)
             {
                 UnsubscribeToEvents();
+            }
+        }
+
+        private IEnumerator DeathCoroutine()
+        {
+            if(_meshMaterials.Count > 0)
+            {
+                float elapsedTime = 0f;
+                float currentDissolveAmount = 0f;
+                float maxDissolveAmount = 1f;
+                float initialDissolveAmount = _meshMaterials[0].GetFloat(_dissolvePropertyID);
+
+                while (elapsedTime < _dissolveDuration)
+                {
+                    elapsedTime += _refreshRate;
+                    currentDissolveAmount = Mathf.Lerp(initialDissolveAmount, maxDissolveAmount, Mathf.Clamp01(elapsedTime / _dissolveDuration));
+                    UpdateMaterialDissolveValue(currentDissolveAmount);
+
+                    yield return new WaitForSeconds(_refreshRate);
+                }
+
+                UpdateMaterialDissolveValue(maxDissolveAmount);
+                Cleanup();
+                eventBusServiceObj.Publish(new EnemyDiedEvent(this));
+            }            
+        }
+
+        private void UpdateMaterialDissolveValue(float amount)
+        {
+            foreach (var material in _meshMaterials)
+            {
+                material.SetFloat(_dissolvePropertyID, amount);
             }
         }
 
