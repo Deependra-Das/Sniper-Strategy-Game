@@ -46,14 +46,16 @@ namespace SniperStrategyGame.Enemy
         {
             eventBusServiceObj.Subscribe<ActivateEnemiesEvent>(OnActivateEnemies);
             eventBusServiceObj.Subscribe<PlayerBulletFiredEvent>(OnPlayerBulletFired);
-            eventBusServiceObj.Subscribe<PlayerBulletHitEnemyEvent>(OnPlayerBulletImpact);
+            eventBusServiceObj.Subscribe<PlayerBulletHitEnemyEvent>(OnPlayerBulleteEemyImpact);
+            eventBusServiceObj.Subscribe<PlayerBulletMissedEnemyEvent>(OnPlayerBulletMissedEnemy);
         }
 
         protected virtual void UnsubscribeToEvents()
         {
             eventBusServiceObj.Unsubscribe<ActivateEnemiesEvent>(OnActivateEnemies);
             eventBusServiceObj.Unsubscribe<PlayerBulletFiredEvent>(OnPlayerBulletFired);
-            eventBusServiceObj.Unsubscribe<PlayerBulletHitEnemyEvent>(OnPlayerBulletImpact);
+            eventBusServiceObj.Unsubscribe<PlayerBulletHitEnemyEvent>(OnPlayerBulleteEemyImpact);
+            eventBusServiceObj.Unsubscribe<PlayerBulletMissedEnemyEvent>(OnPlayerBulletMissedEnemy);
         }
 
         public void Initialize()
@@ -120,9 +122,14 @@ namespace SniperStrategyGame.Enemy
             Freeze();
         }
 
-        private void OnPlayerBulletImpact(PlayerBulletHitEnemyEvent eventObj)
+        private void OnPlayerBulleteEemyImpact(PlayerBulletHitEnemyEvent eventObj)
         {
-            UnFreeze();
+            StartCoroutine(UnFreeze());
+        }
+
+        private void OnPlayerBulletMissedEnemy(PlayerBulletMissedEnemyEvent eventObj)
+        {
+            StartCoroutine(UnFreeze());
         }
 
         private void Freeze()
@@ -138,8 +145,10 @@ namespace SniperStrategyGame.Enemy
             }
         }
 
-        private void UnFreeze()
+        private IEnumerator UnFreeze()
         {
+            yield return new WaitForSeconds(_dissolveDuration);
+
             if (agent != null && agent.enabled && agent.isOnNavMesh)
             {
                 agent.isStopped = false;
