@@ -1,7 +1,6 @@
 using SniperStrategyGame.Enemy;
 using SniperStrategyGame.Event;
 using SniperStrategyGame.Main;
-using SniperStrategyGame.Player;
 using UnityEngine;
 
 namespace SniperStrategyGame.Bullet
@@ -13,10 +12,12 @@ namespace SniperStrategyGame.Bullet
         [SerializeField] private Rigidbody _rigidbodyObj;
         private Vector3 _shotDirection;
         private EventBusService _eventBusServiceObj;
+        private VfxPoolService _vfxPoolServiceObj;
 
         private void Awake()
         {
             _eventBusServiceObj = GameManager.Instance.Services.Get<EventBusService>();
+            _vfxPoolServiceObj = GameManager.Instance.Services.Get<VfxPoolService>();
         }
 
         public void Initialize(Vector3 direction, float speed)
@@ -29,6 +30,9 @@ namespace SniperStrategyGame.Bullet
         private void OnCollisionEnter(Collision collision)
         {
             BaseEnemy enemy = collision.collider.GetComponentInParent<BaseEnemy>();
+            Vector3 collisionPosition = collision.GetContact(0).point;
+
+            _vfxPoolServiceObj.SpawnHitImpactVfx(collisionPosition);
 
             if (enemy != null)
             {
