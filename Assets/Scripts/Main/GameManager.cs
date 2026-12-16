@@ -13,12 +13,15 @@ namespace SniperStrategyGame.Main
         [SerializeField] private float _sceneLoadDelay = 1f;
         [SerializeField] private PlayerBullet _bulletPrefab;
         [SerializeField] private Enemy_SO _enemySO;
+        [SerializeField] private Vfx_SO _vfx_SO;
+        [SerializeField] private Transform _pooledVfxContainerTransform;
 
         public ServiceLocator Services { get; private set; }
         private EventBusService _eventBusService;
         private SceneLoaderService _sceneLoaderService;
         private BulletService _bulletService;
         private EnemyService _enemyService;
+        private VfxPoolService _vfxPoolService;
 
         protected override void Awake()
         {
@@ -39,6 +42,7 @@ namespace SniperStrategyGame.Main
             _sceneLoaderService = new SceneLoaderService(_eventBusService);
             _bulletService = new BulletService(_bulletPrefab);
             _enemyService = new EnemyService(_enemySO, _eventBusService);
+            _vfxPoolService = new VfxPoolService(_vfx_SO, _pooledVfxContainerTransform);
         }
 
         private void RegisterServices()
@@ -47,6 +51,7 @@ namespace SniperStrategyGame.Main
             Services.Register(_sceneLoaderService);
             Services.Register(_bulletService);
             Services.Register(_enemyService);
+            Services.Register(_vfxPoolService);
         }
 
         private IEnumerator LoadMainMenuScene()

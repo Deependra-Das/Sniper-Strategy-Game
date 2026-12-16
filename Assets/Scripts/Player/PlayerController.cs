@@ -2,10 +2,10 @@ using SniperStrategyGame.Bullet;
 using SniperStrategyGame.Event;
 using SniperStrategyGame.Main;
 using System.Collections;
+using System.Collections.Generic;
 using Unity.Cinemachine;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using static UnityEditor.EditorGUI;
 
 namespace SniperStrategyGame.Player
 {
@@ -27,9 +27,14 @@ namespace SniperStrategyGame.Player
         [SerializeField] private float _minPitch = -20f;
         [SerializeField] private float _maxPitch = 10f;
 
-        [Header("Gun")]
+        [Header("Gun & Teleport")]
         [SerializeField] private Animator _playerGunAnimator;
         [SerializeField] private float _scopeDuration;
+        [SerializeField] private float _delayedTeleportDuration = 2.25f;
+        [SerializeField] private float _dissolveDuration = 2f;
+        [SerializeField] protected float _dissolveRate = 0.0125f;
+        [SerializeField] protected float _refreshRate = 0.025f;
+        [SerializeField] private List<Renderer> _renderers = new List<Renderer>();
 
         [Header("Shooting")]
         [SerializeField] private Transform _bulletSpawnPoint;
@@ -41,6 +46,10 @@ namespace SniperStrategyGame.Player
         [SerializeField] private float _groundSphereCastRadius = 0.5f;
         private const float _groundRaycastHeight = 10f;
         private const float _groundRaycastMaxDistance = 100f;
+
+        private List<Material> _meshMaterials = new List<Material>();
+        private string _dissolvePropertyName = "_DissolveAmount";
+        private int _dissolvePropertyID;
 
         private Rigidbody _rigidbody;
         private CapsuleCollider _capsuleCollider;
@@ -108,6 +117,16 @@ namespace SniperStrategyGame.Player
 
             _rigidbody = GetComponent<Rigidbody>();
             _capsuleCollider = GetComponent<CapsuleCollider>();
+
+            _dissolvePropertyID = Shader.PropertyToID(_dissolvePropertyName);
+
+            if (_renderers.Count > 0)
+            {
+                foreach (var renderer in _renderers)
+                {
+                    _meshMaterials.AddRange(renderer.materials);
+                }
+            }
 
             InitializeInput();
             _eventBusServiceObj = GameManager.Instance.Services.Get<EventBusService>();
@@ -349,21 +368,14 @@ namespace SniperStrategyGame.Player
 
         private void OnPlayerBulletHitEnemy(PlayerBulletHitEnemyEvent eventObj)
         {
-            if (_canTeleport)
-            {
-               TeleportToShotEnemy(eventObj.enemyPosition, eventObj.shotDirection);
-            }
-
-            SwitchToPlayerCamera();
-            RestoreRenderingGun();
-            _canLook = true;
-            RaiseTogglePauseButtonVisibilityEvent(true);
+            StartCoroutine(DelayedTeleportCoroutine(eventObj.enemyPosition, eventObj.shotDirection, _delayedTeleportDuration));
         }
 
         private void OnPlayerBulletMissedEnemyEvent(PlayerBulletMissedEnemyEvent eventObj)
         {
             SwitchToPlayerCamera();
             RestoreRenderingGun();
+            StartCoroutine(DissolveTransitionCoroutine(false));
             _canLook = true;
             RaiseTogglePauseButtonVisibilityEvent(true);
         }
@@ -371,6 +383,22 @@ namespace SniperStrategyGame.Player
         private void OnActivatePlayerTeleportAbilityEvent(ActivatePlayerTeleportAbilityEvent eventObj)
         {
             _canTeleport = true;
+        }
+
+        private IEnumerator DelayedTeleportCoroutine(Vector3 enemyPosition, Vector3 rotation, float waitDuration)
+        {
+            yield return new WaitForSeconds(waitDuration);
+
+            if (_canTeleport)
+            {
+                TeleportToShotEnemy(enemyPosition, rotation);
+            }
+
+            SwitchToPlayerCamera();
+            RestoreRenderingGun();
+            StartCoroutine(DissolveTransitionCoroutine(false));
+            _canLook = true;
+            RaiseTogglePauseButtonVisibilityEvent(true);
         }
 
         private bool TeleportToShotEnemy(Vector3 enemyPosition, Vector3 rotation)
@@ -405,6 +433,31 @@ namespace SniperStrategyGame.Player
         private void RestoreRenderingGun()
         {
             _mainCamera.cullingMask |= playerGunLayerMask;
+        }
+
+        private IEnumerator DissolveTransitionCoroutine(bool dissolve)
+        {
+            float elapsedTime = 0f;
+            float currentDissolveAmount = 0f;
+            float startValue = dissolve ? 0f : 1f;
+            float targetValue = dissolve ? 1f : 0f;
+
+            while (elapsedTime < _dissolveDuration)
+            {
+                elapsedTime += _refreshRate;
+                currentDissolveAmount = Mathf.Lerp(startValue,targetValue, Mathf.Clamp01(elapsedTime / _dissolveDuration));
+                UpdateMaterialDissolveValue(currentDissolveAmount);
+
+                yield return new WaitForSeconds(_refreshRate);
+            }
+        }
+
+        private void UpdateMaterialDissolveValue(float amount)
+        {
+            foreach (var material in _meshMaterials)
+            {
+                material.SetFloat(_dissolvePropertyID, amount);
+            }
         }
 
         private void SwitchToPlayerCamera()

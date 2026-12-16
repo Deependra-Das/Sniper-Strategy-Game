@@ -2887,17 +2887,6 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 760121008}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
---- !u!114 &765985161 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 5985920191622769577, guid: 10cee5ffc6e806942b2065425ae13d16, type: 3}
-  m_PrefabInstance: {fileID: 1548607906}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2fb2a42cd3c716343bbb795a81ea6e4f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::SniperStrategyGame.UI.GameplayUIManager
 --- !u!1 &783406376
 GameObject:
   m_ObjectHideFlags: 0
@@ -6255,7 +6244,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SniperStrategyGame.Tutorial.TutorialManager
   _inputActionObj: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
-  _gameplayUIManager: {fileID: 765985161}
   _stepTransitionDelay: 1
   _tutorialSequenceSO: {fileID: 11400000, guid: 11e44ef018a355240a8443d1994edaa1, type: 2}
   _enemySpawnPointList:
@@ -8709,6 +8697,10 @@ PrefabInstance:
     - target: {fileID: 8141959312410174533, guid: 00e96ffc3d8d9474d88bafe58a1a8d61, type: 3}
       propertyPath: _scopeOverlay
       value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 8141959312410174533, guid: 00e96ffc3d8d9474d88bafe58a1a8d61, type: 3}
+      propertyPath: _delayedTeleportDuration
+      value: 2.25
       objectReference: {fileID: 0}
     - target: {fileID: 8269775824671779942, guid: 00e96ffc3d8d9474d88bafe58a1a8d61, type: 3}
       propertyPath: m_Layer
