@@ -2,8 +2,11 @@ using SniperStrategyGame.Enemy;
 using SniperStrategyGame.Event;
 using SniperStrategyGame.Main;
 using SniperStrategyGame.Path;
+using SniperStrategyGame.Player;
 using SniperStrategyGame.SceneLoader;
+using System.Collections;
 using System.Collections.Generic;
+using Unity.Cinemachine;
 using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.InputSystem;
@@ -12,6 +15,14 @@ namespace SniperStrategyGame.Gameplay
 {
     public class GameplayManager : MonoBehaviour
     {
+        [Header("Player")]
+        [SerializeField] private PlayerController _playerControllerObj;
+
+        [Header("Camera")]
+        [SerializeField] private Camera _mainCamera;
+        [SerializeField] private CinemachineCamera _playerCamera;
+        [SerializeField] private CinemachineCamera _bulletCamera;
+
         [Header("Input")]
         [SerializeField] private InputActionAsset _inputActionObj;
 
@@ -24,7 +35,7 @@ namespace SniperStrategyGame.Gameplay
         [SerializeField] private List<Transform> _shieldSpawnPointList;
         [SerializeField] private List<PatrolPath> _patrolPathList;
 
-
+        private Transform _bulletSpawnPoint;
         private readonly List<BaseEnemy> _aliveEnemies = new();
         private EventBusService _eventBusServiceObj;
         private EnemyService _enemyServiceObj;
@@ -34,6 +45,7 @@ namespace SniperStrategyGame.Gameplay
         private InputActionMap _uiActionMap;
         private InputAction _pauseAction;
 
+        private bool _canTeleport = false;
         private bool _isPaused;
         private bool _isCleanedUp;
         private bool _isPlayerInputEnabled;
@@ -53,6 +65,8 @@ namespace SniperStrategyGame.Gameplay
             _eventBusServiceObj.Subscribe<RequestRestartGameplayEvent>(OnRestartGameplayRequested);
             _eventBusServiceObj.Subscribe<RequestExitGameplayEvent>(OnExitGameplayRequested);
             _eventBusServiceObj.Subscribe<TogglePauseButtonVisibilityEvent>(OnTogglePauseButtonVisibilityGameplayStage);
+            _eventBusServiceObj.Subscribe<SwitchToBulletCameraEvent>(OnSwitchToBulletCamera);
+            _eventBusServiceObj.Subscribe<SwitchToPlayerCameraEvent>(OnSwitchToPlayerCamera);
         }
 
         private void UnsubscribeFromEvents()
@@ -62,7 +76,9 @@ namespace SniperStrategyGame.Gameplay
             _eventBusServiceObj.Unsubscribe<RequestResumeGameplayEvent>(OnResumeGameplayRequested);
             _eventBusServiceObj.Unsubscribe<RequestRestartGameplayEvent>(OnRestartGameplayRequested);
             _eventBusServiceObj.Unsubscribe<RequestExitGameplayEvent>(OnExitGameplayRequested);
-            _eventBusServiceObj.Subscribe<TogglePauseButtonVisibilityEvent>(OnTogglePauseButtonVisibilityGameplayStage);
+            _eventBusServiceObj.Unsubscribe<TogglePauseButtonVisibilityEvent>(OnTogglePauseButtonVisibilityGameplayStage);
+            _eventBusServiceObj.Unsubscribe<SwitchToBulletCameraEvent>(OnSwitchToBulletCamera);
+            _eventBusServiceObj.Unsubscribe<SwitchToPlayerCameraEvent>(OnSwitchToPlayerCamera);
         }
 
         private void Awake()
@@ -99,15 +115,19 @@ namespace SniperStrategyGame.Gameplay
             if (_isCleanedUp)
                 return;
 
-            _isStageCompleted = false;
-
+            _isStageCompleted = false;            
             SpawnEnemies();
 
             RaiseUpdateMissionInfoEvent(GetUpdatedMissionInfoText(), _missionGoalData_SO.missionGoalInfo);
             RaiseActivateEnemiesEvent();
+
+            _canTeleport = true;
             RaiseActivatePlayerTeleportAbilityEvent();
+            SetBulletCameraTarget();
+
             EnablePlayerInput();
             DisableCursor();
+
             _canPauseGameplay = true;
             RaiseTogglePauseButtonVisibilityEvent(true);
         }
@@ -319,7 +339,10 @@ namespace SniperStrategyGame.Gameplay
             _isPlayerInputEnabled = false;
             _playerInputBeforePause = false;
             _canPauseGameplay = false;
+
             RaiseResetPlayerEvent();
+            ResetCameraPriority();
+            SetBulletCameraTarget();
             RaiseTogglePauseButtonVisibilityEvent(false);
             EnableCursor();
 
@@ -354,6 +377,55 @@ namespace SniperStrategyGame.Gameplay
             CleanUpGameplay();
             _isCleanedUp = false;
             _sceneLoaderObj.LoadScene(SceneNameEnum.StageSelection);
+        }
+
+        private void SetBulletCameraTarget()
+        {
+            _bulletSpawnPoint = _playerControllerObj.BulletSpawnPoint;
+            _bulletCamera.Follow = _bulletSpawnPoint;
+            _bulletCamera.LookAt = _bulletSpawnPoint;
+            _bulletCamera.transform.position = _bulletSpawnPoint.position;
+            _bulletCamera.transform.rotation = _bulletSpawnPoint.rotation;
+        }
+
+        private void OnSwitchToBulletCamera(SwitchToBulletCameraEvent eventObj)
+        {
+            if (!_canTeleport)
+            {
+                SetBulletCameraTarget();
+            }
+
+            _bulletCamera.Follow = eventObj.BulletTransform;
+            _bulletCamera.LookAt = eventObj.BulletTransform;
+
+            _playerCamera.Priority = 5;
+            _bulletCamera.Priority = 20;
+        }
+
+        private void OnSwitchToPlayerCamera(SwitchToPlayerCameraEvent eventObj)
+        {
+            _bulletCamera.Follow = null;
+            _bulletCamera.LookAt = null;
+
+            _bulletCamera.Priority = 5;
+            _playerCamera.Priority = 20;
+
+            if (_canTeleport)
+            {
+                StartCoroutine(ResetBulletCameraNextFrame());
+            }
+        }
+
+        private IEnumerator ResetBulletCameraNextFrame()
+        {
+            yield return null;
+            SetBulletCameraTarget();
+        }
+
+        private void ResetCameraPriority()
+        {
+            _playerCamera.Priority = 20;
+            _bulletCamera.Priority = 5;
         }
 
         private void OnTogglePauseButtonVisibilityGameplayStage(TogglePauseButtonVisibilityEvent eventObj)
