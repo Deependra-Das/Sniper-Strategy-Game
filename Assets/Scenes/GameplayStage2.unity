@@ -10015,6 +10015,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: db39240521c221546ae6f6c18590fde3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SniperStrategyGame.Gameplay.GameplayManager
+  _playerControllerObj: {fileID: 1946857190}
+  _mainCamera: {fileID: 330585545}
+  _playerCamera: {fileID: 1386162100}
+  _bulletCamera: {fileID: 105721239}
   _inputActionObj: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   _missionGoalData_SO: {fileID: 11400000, guid: 29b1132cba56b4244869a52fae74ea47, type: 2}
   _guardSpawnPointList:
@@ -26337,6 +26341,17 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 00e96ffc3d8d9474d88bafe58a1a8d61, type: 3}
+--- !u!114 &1946857190 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8141959312410174533, guid: 00e96ffc3d8d9474d88bafe58a1a8d61, type: 3}
+  m_PrefabInstance: {fileID: 1946857189}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 771ed998d97f8354ebab81e10851dc7e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerController
 --- !u!1001 &1951563499
 PrefabInstance:
   m_ObjectHideFlags: 0
