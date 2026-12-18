@@ -22,6 +22,11 @@ namespace SniperStrategyGame.Gameplay
         [SerializeField] private Camera _mainCamera;
         [SerializeField] private CinemachineCamera _playerCamera;
         [SerializeField] private CinemachineCamera _bulletCamera;
+        [SerializeField] private CinemachineCamera _mapOverviewCamera;
+
+        [Header("Guide Camera Animation")]
+        [SerializeField] private AnimationClip _guideAnimation;
+        [SerializeField] private Animator _guideAnimator;
 
         [Header("Input")]
         [SerializeField] private InputActionAsset _inputActionObj;
@@ -36,6 +41,7 @@ namespace SniperStrategyGame.Gameplay
         [SerializeField] private List<PatrolPath> _patrolPathList;
 
         private Transform _bulletSpawnPoint;
+        private float _mapOverviewduration = 0;
         private readonly List<BaseEnemy> _aliveEnemies = new();
         private EventBusService _eventBusServiceObj;
         private EnemyService _enemyServiceObj;
@@ -107,7 +113,10 @@ namespace SniperStrategyGame.Gameplay
 
         private void Start()
         {
+            _mapOverviewduration = _guideAnimation.length / _guideAnimator.speed;
+            ResetCameraPriority();
             StartGameplay();
+            StartCoroutine(MapOverviewSequenceCoroutine(_mapOverviewduration));
         }
 
         private void StartGameplay()
@@ -117,19 +126,10 @@ namespace SniperStrategyGame.Gameplay
 
             _isStageCompleted = false;            
             SpawnEnemies();
-
             RaiseUpdateMissionInfoEvent(GetUpdatedMissionInfoText(), _missionGoalData_SO.missionGoalInfo);
             RaiseActivateEnemiesEvent();
-
-            _canTeleport = true;
-            RaiseActivatePlayerTeleportAbilityEvent();
-            SetBulletCameraTarget();
-
-            EnablePlayerInput();
+            SetBulletCameraTarget();  
             DisableCursor();
-
-            _canPauseGameplay = true;
-            RaiseTogglePauseButtonVisibilityEvent(true);
         }
 
         private void SpawnEnemies()
@@ -362,6 +362,7 @@ namespace SniperStrategyGame.Gameplay
             CleanUpGameplay();
             _isCleanedUp = false;
             StartGameplay();
+            StartCoroutine(MapOverviewSequenceCoroutine(_mapOverviewduration));
         }
 
         private void OnExitGameplayRequested(RequestExitGameplayEvent eventObj)
@@ -398,7 +399,7 @@ namespace SniperStrategyGame.Gameplay
             _bulletCamera.Follow = eventObj.BulletTransform;
             _bulletCamera.LookAt = eventObj.BulletTransform;
 
-            _playerCamera.Priority = 5;
+            _playerCamera.Priority = 10;
             _bulletCamera.Priority = 20;
         }
 
@@ -407,7 +408,7 @@ namespace SniperStrategyGame.Gameplay
             _bulletCamera.Follow = null;
             _bulletCamera.LookAt = null;
 
-            _bulletCamera.Priority = 5;
+            _bulletCamera.Priority = 10;
             _playerCamera.Priority = 20;
 
             if (_canTeleport)
@@ -424,8 +425,29 @@ namespace SniperStrategyGame.Gameplay
 
         private void ResetCameraPriority()
         {
+            _mapOverviewCamera.gameObject.SetActive(true);
+            _mapOverviewCamera.Priority = 20;
+            _playerCamera.Priority = 10;
+            _bulletCamera.Priority = 0;
+        }
+
+        private IEnumerator MapOverviewSequenceCoroutine(float duration)
+        {
+            yield return new WaitForSeconds(duration);
+            SwitchCameraAfterGuideAnimation();
+            EnablePlayerInput();
+            _canTeleport = true;
+            RaiseActivatePlayerTeleportAbilityEvent();
+            _canPauseGameplay = true;
+            RaiseTogglePauseButtonVisibilityEvent(true);
+        }
+
+        private void SwitchCameraAfterGuideAnimation()
+        {
             _playerCamera.Priority = 20;
-            _bulletCamera.Priority = 5;
+            _bulletCamera.Priority = 10;
+            _mapOverviewCamera.Priority = 0;
+            _mapOverviewCamera.gameObject.SetActive(false);
         }
 
         private void OnTogglePauseButtonVisibilityGameplayStage(TogglePauseButtonVisibilityEvent eventObj)
