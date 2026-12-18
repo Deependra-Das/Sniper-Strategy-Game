@@ -41,6 +41,8 @@ namespace SniperStrategyGame.Gameplay
         [SerializeField] private List<PatrolPath> _patrolPathList;
 
         private Transform _bulletSpawnPoint;
+        private Vector3 _originalMapOverviewCamPosition;
+        private Quaternion _originalMapOverviewCamRotation;
         private float _mapOverviewduration = 0;
         private readonly List<BaseEnemy> _aliveEnemies = new();
         private EventBusService _eventBusServiceObj;
@@ -113,6 +115,8 @@ namespace SniperStrategyGame.Gameplay
 
         private void Start()
         {
+            _originalMapOverviewCamPosition = _mapOverviewCamera.transform.position;
+            _originalMapOverviewCamRotation = _mapOverviewCamera.transform.rotation;
             _mapOverviewduration = _guideAnimation.length / _guideAnimator.speed;
             ResetCameraPriority();
             StartGameplay();
@@ -448,6 +452,8 @@ namespace SniperStrategyGame.Gameplay
             _bulletCamera.Priority = 10;
             _mapOverviewCamera.Priority = 0;
             _mapOverviewCamera.gameObject.SetActive(false);
+            _mapOverviewCamera.transform.position = _originalMapOverviewCamPosition;
+            _mapOverviewCamera.transform.rotation = _originalMapOverviewCamRotation;
         }
 
         private void OnTogglePauseButtonVisibilityGameplayStage(TogglePauseButtonVisibilityEvent eventObj)
