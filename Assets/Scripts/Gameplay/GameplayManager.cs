@@ -118,9 +118,8 @@ namespace SniperStrategyGame.Gameplay
             _originalMapOverviewCamPosition = _mapOverviewCamera.transform.position;
             _originalMapOverviewCamRotation = _mapOverviewCamera.transform.rotation;
             _mapOverviewduration = _guideAnimation.length / _guideAnimator.speed;
-            ResetCameraPriority();
             StartGameplay();
-            StartCoroutine(MapOverviewSequenceCoroutine(_mapOverviewduration));
+            PlayMapOverviewSequence();
         }
 
         private void StartGameplay()
@@ -345,7 +344,6 @@ namespace SniperStrategyGame.Gameplay
             _canPauseGameplay = false;
 
             RaiseResetPlayerEvent();
-            ResetCameraPriority();
             SetBulletCameraTarget();
             RaiseTogglePauseButtonVisibilityEvent(false);
             EnableCursor();
@@ -366,7 +364,7 @@ namespace SniperStrategyGame.Gameplay
             CleanUpGameplay();
             _isCleanedUp = false;
             StartGameplay();
-            StartCoroutine(MapOverviewSequenceCoroutine(_mapOverviewduration));
+            PlayMapOverviewSequence();
         }
 
         private void OnExitGameplayRequested(RequestExitGameplayEvent eventObj)
@@ -429,10 +427,17 @@ namespace SniperStrategyGame.Gameplay
 
         private void ResetCameraPriority()
         {
-            _mapOverviewCamera.gameObject.SetActive(true);
             _mapOverviewCamera.Priority = 20;
             _playerCamera.Priority = 10;
             _bulletCamera.Priority = 0;
+        }
+
+        private void PlayMapOverviewSequence()
+        {
+            ResetMapOverviewCamera();
+            _mapOverviewCamera.gameObject.SetActive(true);
+            ResetCameraPriority();            
+            StartCoroutine(MapOverviewSequenceCoroutine(_mapOverviewduration));
         }
 
         private IEnumerator MapOverviewSequenceCoroutine(float duration)
@@ -452,6 +457,10 @@ namespace SniperStrategyGame.Gameplay
             _bulletCamera.Priority = 10;
             _mapOverviewCamera.Priority = 0;
             _mapOverviewCamera.gameObject.SetActive(false);
+        }
+
+        private void ResetMapOverviewCamera()
+        {
             _mapOverviewCamera.transform.position = _originalMapOverviewCamPosition;
             _mapOverviewCamera.transform.rotation = _originalMapOverviewCamRotation;
         }
