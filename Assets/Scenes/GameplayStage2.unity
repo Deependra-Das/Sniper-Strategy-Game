@@ -324,7 +324,7 @@ GameObject:
   - component: {fileID: 11837771}
   - component: {fileID: 11837775}
   m_Layer: 0
-  m_Name: GuideCameraStage2
+  m_Name: OverviewCameraStage2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4753,8 +4753,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 330585543}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0.4999999, z: 0, w: -0.8660255}
-  m_LocalPosition: {x: 63.93, y: -11.16, z: 10.18}
+  m_LocalRotation: {x: 0.07547913, y: -0.4980974, z: 0.043577895, w: 0.86272997}
+  m_LocalPosition: {x: 53.55, y: -8.56, z: 13.87}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -10151,6 +10151,9 @@ MonoBehaviour:
   _mainCamera: {fileID: 330585545}
   _playerCamera: {fileID: 1386162100}
   _bulletCamera: {fileID: 105721239}
+  _guideCamera: {fileID: 0}
+  _guideAnimation: {fileID: 0}
+  _guideAnimator: {fileID: 0}
   _inputActionObj: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   _missionGoalData_SO: {fileID: 11400000, guid: 29b1132cba56b4244869a52fae74ea47, type: 2}
   _guardSpawnPointList:

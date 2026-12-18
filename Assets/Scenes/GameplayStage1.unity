@@ -11836,6 +11836,9 @@ MonoBehaviour:
   _mainCamera: {fileID: 330585545}
   _playerCamera: {fileID: 679596001}
   _bulletCamera: {fileID: 1523171894}
+  _guideCamera: {fileID: 0}
+  _guideAnimation: {fileID: 0}
+  _guideAnimator: {fileID: 0}
   _inputActionObj: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   _missionGoalData_SO: {fileID: 11400000, guid: 29b1132cba56b4244869a52fae74ea47, type: 2}
   _guardSpawnPointList:
@@ -36666,7 +36669,7 @@ GameObject:
   - component: {fileID: 1687815661624005689}
   - component: {fileID: 6964824475018721221}
   m_Layer: 0
-  m_Name: GuideCameraStage1
+  m_Name: MapOverviewCameraStage1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
