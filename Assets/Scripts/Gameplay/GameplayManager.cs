@@ -133,6 +133,7 @@ namespace SniperStrategyGame.Gameplay
             RaiseActivateEnemiesEvent();
             SetBulletCameraTarget();  
             DisableCursor();
+            DisablePlayerInput();
             RaiseTogglePauseButtonVisibilityEvent(false);
         }
 
@@ -445,9 +446,9 @@ namespace SniperStrategyGame.Gameplay
         {
             yield return new WaitForSeconds(duration);
             SwitchCameraAfterGuideAnimation();
-            EnablePlayerInput();
             _canTeleport = true;
             RaiseActivatePlayerTeleportAbilityEvent();
+            EnablePlayerInput();
             _canPauseGameplay = true;
             RaiseTogglePauseButtonVisibilityEvent(true);
         }
