@@ -2,9 +2,11 @@ using SniperStrategyGame.Enemy;
 using SniperStrategyGame.Event;
 using SniperStrategyGame.Main;
 using SniperStrategyGame.Path;
+using SniperStrategyGame.Player;
 using SniperStrategyGame.SceneLoader;
 using System.Collections;
 using System.Collections.Generic;
+using Unity.Cinemachine;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -12,6 +14,14 @@ namespace SniperStrategyGame.Tutorial
 {
     public class TutorialManager : MonoBehaviour
     {
+        [Header("Player")]
+        [SerializeField] private PlayerController _playerControllerObj;
+
+        [Header("Camera")]
+        [SerializeField] private Camera _mainCamera;
+        [SerializeField] private CinemachineCamera _playerCamera;
+        [SerializeField] private CinemachineCamera _bulletCamera;
+
         [Header("Input")]
         [SerializeField] private InputActionAsset _inputActionObj;
 
@@ -20,6 +30,7 @@ namespace SniperStrategyGame.Tutorial
         [SerializeField] private List<Transform> _enemySpawnPointList;
         [SerializeField] private List<PatrolPath> _patrolPathList;
 
+        private Transform _bulletSpawnPoint;
         private readonly List<BaseEnemy> _currentStepEnemies = new();
         private readonly List<BaseEnemy> _allSpawnedEnemies = new();
 
@@ -39,6 +50,7 @@ namespace SniperStrategyGame.Tutorial
         private bool _isPlayerInputEnabled;
         private bool _playerInputBeforePause;
         private bool _canPauseTutorial;
+        private bool _canTeleport = false;
 
         public bool IsPaused => _isPaused;
 
@@ -89,6 +101,8 @@ namespace SniperStrategyGame.Tutorial
             _eventBusServiceObj.Subscribe<RequestRestartGameplayEvent>(OnRestartTutorialRequested);
             _eventBusServiceObj.Subscribe<RequestExitGameplayEvent>(OnExitTutorialRequested);
             _eventBusServiceObj.Subscribe<TogglePauseButtonVisibilityEvent>(OnTogglePauseButtonVisibility);
+            _eventBusServiceObj.Subscribe<SwitchToBulletCameraEvent>(OnSwitchToBulletCameraForTutorial);
+            _eventBusServiceObj.Subscribe<SwitchToPlayerCameraEvent>(OnSwitchToPlayerCameraForTutorial);
         }
 
         private void UnsubscribeFromEvents()
@@ -103,6 +117,8 @@ namespace SniperStrategyGame.Tutorial
             _eventBusServiceObj.Unsubscribe<RequestRestartGameplayEvent>(OnRestartTutorialRequested);
             _eventBusServiceObj.Unsubscribe<RequestExitGameplayEvent>(OnExitTutorialRequested);
             _eventBusServiceObj.Unsubscribe<TogglePauseButtonVisibilityEvent>(OnTogglePauseButtonVisibility);
+            _eventBusServiceObj.Unsubscribe<SwitchToBulletCameraEvent>(OnSwitchToBulletCameraForTutorial);
+            _eventBusServiceObj.Unsubscribe<SwitchToPlayerCameraEvent>(OnSwitchToPlayerCameraForTutorial);
         }
 
         private void Start()
@@ -129,6 +145,7 @@ namespace SniperStrategyGame.Tutorial
                 return;
             }
 
+            SetBulletCameraTarget();
             RaiseUpdateMissionInfoEvent(currentGroup);
             StartCoroutine(StartTutorialRoutine());
         }
@@ -181,6 +198,7 @@ namespace SniperStrategyGame.Tutorial
 
             if(currentStep.tutorialAction == TutorialActionEnum.TeleportAbility)
             {
+                _canTeleport = true;
                 RaiseActivatePlayerTeleportAbilityEvent();
             }
 
@@ -621,6 +639,7 @@ namespace SniperStrategyGame.Tutorial
             _isTutorialStarted = false;
 
             RaiseResetPlayerEvent();
+            ResetCameraPriority();
             Debug.Log("Tutorial Cleaned Up");
         }
 
@@ -638,6 +657,55 @@ namespace SniperStrategyGame.Tutorial
             CleanUpTutorial();
             _isCleanedUp = false;
             _sceneLoaderObj.LoadScene(SceneNameEnum.StageSelection);
+        }
+
+        private void SetBulletCameraTarget()
+        {
+            _bulletSpawnPoint = _playerControllerObj.BulletSpawnPoint;
+            _bulletCamera.Follow = _bulletSpawnPoint;
+            _bulletCamera.LookAt = _bulletSpawnPoint;
+            _bulletCamera.transform.position = _bulletSpawnPoint.position;
+            _bulletCamera.transform.rotation = _bulletSpawnPoint.rotation;
+        }
+
+        private void OnSwitchToBulletCameraForTutorial(SwitchToBulletCameraEvent eventObj)
+        {
+            if (!_canTeleport)
+            {
+                SetBulletCameraTarget();
+            }
+
+            _bulletCamera.Follow = eventObj.BulletTransform;
+            _bulletCamera.LookAt = eventObj.BulletTransform;
+
+            _playerCamera.Priority = 5;
+            _bulletCamera.Priority = 20;
+        }
+
+        private void OnSwitchToPlayerCameraForTutorial(SwitchToPlayerCameraEvent eventObj)
+        {
+            _bulletCamera.Follow = null;
+            _bulletCamera.LookAt = null;
+
+            _bulletCamera.Priority = 5;
+            _playerCamera.Priority = 20;
+
+            if (_canTeleport)
+            {
+                StartCoroutine(ResetBulletCameraNextFrame());
+            }
+        }
+
+        private IEnumerator ResetBulletCameraNextFrame()
+        {
+            yield return null;
+            SetBulletCameraTarget();
+        }
+
+        private void ResetCameraPriority()
+        {
+            _playerCamera.Priority = 20;
+            _bulletCamera.Priority = 5;
         }
 
         private void RaiseTogglePlayerInputEvent(bool value)

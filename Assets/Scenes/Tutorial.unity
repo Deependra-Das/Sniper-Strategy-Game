@@ -6243,6 +6243,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0fc43bde080e47e47b80e9a772bd8ffb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SniperStrategyGame.Tutorial.TutorialManager
+  _playerControllerObj: {fileID: 5575050787230374396}
+  _mainCamera: {fileID: 1821216321}
+  _playerCamera: {fileID: 1408021134}
+  _bulletCamera: {fileID: 492556278}
   _inputActionObj: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   _stepTransitionDelay: 1
   _tutorialSequenceSO: {fileID: 11400000, guid: 11e44ef018a355240a8443d1994edaa1, type: 2}
@@ -8723,6 +8727,17 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 00e96ffc3d8d9474d88bafe58a1a8d61, type: 3}
+--- !u!114 &5575050787230374396 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8141959312410174533, guid: 00e96ffc3d8d9474d88bafe58a1a8d61, type: 3}
+  m_PrefabInstance: {fileID: 5575050787230374395}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 771ed998d97f8354ebab81e10851dc7e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerController
 --- !u!1001 &6227105636067737184
 PrefabInstance:
   m_ObjectHideFlags: 0

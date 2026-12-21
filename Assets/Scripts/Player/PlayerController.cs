@@ -17,7 +17,7 @@ namespace SniperStrategyGame.Player
         [Header("Camera")]
         [SerializeField] private Camera _mainCamera;
         [SerializeField] private CinemachineCamera _playerCamera;
-        [SerializeField] private CinemachineCamera _bulletCamera;
+
         [SerializeField] private float _scopedFOV;
         [SerializeField] private Transform _cameraPivot;
         [SerializeField] private float _freeLookSensitivityX = 0.1f;
@@ -46,6 +46,8 @@ namespace SniperStrategyGame.Player
         [SerializeField] private float _groundSphereCastRadius = 0.5f;
         private const float _groundRaycastHeight = 10f;
         private const float _groundRaycastMaxDistance = 100f;
+
+        public Transform BulletSpawnPoint => _bulletSpawnPoint;
 
         private List<Material> _meshMaterials = new List<Material>();
         private string _dissolvePropertyName = "_DissolveAmount";
@@ -144,7 +146,6 @@ namespace SniperStrategyGame.Player
             _pitch = _cameraPivot.localEulerAngles.x;
 
             SetPlayerCameraTarget();
-            SetBulletCameraTarget();
             _normalFOV = _playerCamera.Lens.FieldOfView;
         }
 
@@ -152,14 +153,6 @@ namespace SniperStrategyGame.Player
         {
             _playerCamera.Follow = _cameraPivot;
             _playerCamera.LookAt = _cameraPivot;
-        }
-
-        private void SetBulletCameraTarget()
-        {
-            _bulletCamera.Follow = _bulletSpawnPoint;
-            _bulletCamera.LookAt = _bulletSpawnPoint;
-            _bulletCamera.transform.position = _bulletSpawnPoint.position;
-            _bulletCamera.transform.rotation = _bulletSpawnPoint.rotation;
         }
 
         private void InitializeInput()
@@ -348,22 +341,8 @@ namespace SniperStrategyGame.Player
             PlayerBullet bullet = _bulletServiceObj.SpawnPlayerBullet(_bulletSpawnPoint.position, rotation);
 
             bullet.Initialize(direction, _bulletSpeed);
-            ActivateBulletCamera(bullet.transform);
-        }
-
-        private void ActivateBulletCamera(Transform bullet)
-        {
-            if (!_canTeleport)
-            {
-                SetBulletCameraTarget();
-            }
-
             StopRenderingGun();
-            _bulletCamera.Follow = bullet;
-            _bulletCamera.LookAt = bullet;
-
-            _playerCamera.Priority = 5;
-            _bulletCamera.Priority = 20;
+            RaiseSwitchToBulletCameraEvent(bullet.transform);
         }
 
         private void OnPlayerBulletHitEnemy(PlayerBulletHitEnemyEvent eventObj)
@@ -373,7 +352,7 @@ namespace SniperStrategyGame.Player
 
         private void OnPlayerBulletMissedEnemyEvent(PlayerBulletMissedEnemyEvent eventObj)
         {
-            SwitchToPlayerCamera();
+            RaiseSwitchToPlayerCameraEvent();
             RestoreRenderingGun();
             StartCoroutine(DissolveTransitionCoroutine(false));
             _canLook = true;
@@ -394,7 +373,7 @@ namespace SniperStrategyGame.Player
                 TeleportToShotEnemy(enemyPosition, rotation);
             }
 
-            SwitchToPlayerCamera();
+            RaiseSwitchToPlayerCameraEvent();
             RestoreRenderingGun();
             StartCoroutine(DissolveTransitionCoroutine(false));
             _canLook = true;
@@ -458,27 +437,7 @@ namespace SniperStrategyGame.Player
             {
                 material.SetFloat(_dissolvePropertyID, amount);
             }
-        }
-
-        private void SwitchToPlayerCamera()
-        {
-            _bulletCamera.Follow = null;
-            _bulletCamera.LookAt = null;
-
-            _bulletCamera.Priority = 5;
-            _playerCamera.Priority = 20;
-
-            if (_canTeleport)
-            {
-                StartCoroutine(ResetBulletCameraNextFrame());
-            }
-        }
-
-        private IEnumerator ResetBulletCameraNextFrame()
-        {
-            yield return null;
-            SetBulletCameraTarget();
-        }
+        }      
 
         private float GetGroundOffset()
         {
@@ -548,13 +507,6 @@ namespace SniperStrategyGame.Player
             _canLook = true;
             _canTeleport = false;
 
-            _playerCamera.Priority = 20;
-            _bulletCamera.Priority = 5;
-
-            _bulletCamera.Follow = _bulletSpawnPoint;
-            _bulletCamera.LookAt = _bulletSpawnPoint;
-
-            SetBulletCameraTarget();
             RestoreRenderingGun();
         }
 
@@ -566,6 +518,16 @@ namespace SniperStrategyGame.Player
         private void RaiseTogglePauseButtonVisibilityEvent(bool value)
         {
             _eventBusServiceObj.Publish(new TogglePauseButtonVisibilityEvent(value));
+        }
+
+        private void RaiseSwitchToPlayerCameraEvent()
+        {
+            _eventBusServiceObj.Publish(new SwitchToPlayerCameraEvent());
+        }
+
+        private void RaiseSwitchToBulletCameraEvent(Transform bullet)
+        {
+            _eventBusServiceObj.Publish(new SwitchToBulletCameraEvent(bullet));
         }
     }
 }

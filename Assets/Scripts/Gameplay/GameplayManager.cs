@@ -2,8 +2,11 @@ using SniperStrategyGame.Enemy;
 using SniperStrategyGame.Event;
 using SniperStrategyGame.Main;
 using SniperStrategyGame.Path;
+using SniperStrategyGame.Player;
 using SniperStrategyGame.SceneLoader;
+using System.Collections;
 using System.Collections.Generic;
+using Unity.Cinemachine;
 using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.InputSystem;
@@ -12,6 +15,19 @@ namespace SniperStrategyGame.Gameplay
 {
     public class GameplayManager : MonoBehaviour
     {
+        [Header("Player")]
+        [SerializeField] private PlayerController _playerControllerObj;
+
+        [Header("Camera")]
+        [SerializeField] private Camera _mainCamera;
+        [SerializeField] private CinemachineCamera _playerCamera;
+        [SerializeField] private CinemachineCamera _bulletCamera;
+        [SerializeField] private CinemachineCamera _mapOverviewCamera;
+
+        [Header("Guide Camera Animation")]
+        [SerializeField] private AnimationClip _guideAnimation;
+        [SerializeField] private Animator _guideAnimator;
+
         [Header("Input")]
         [SerializeField] private InputActionAsset _inputActionObj;
 
@@ -24,7 +40,10 @@ namespace SniperStrategyGame.Gameplay
         [SerializeField] private List<Transform> _shieldSpawnPointList;
         [SerializeField] private List<PatrolPath> _patrolPathList;
 
-
+        private Transform _bulletSpawnPoint;
+        private Vector3 _originalMapOverviewCamPosition;
+        private Quaternion _originalMapOverviewCamRotation;
+        private float _mapOverviewduration = 0;
         private readonly List<BaseEnemy> _aliveEnemies = new();
         private EventBusService _eventBusServiceObj;
         private EnemyService _enemyServiceObj;
@@ -34,6 +53,7 @@ namespace SniperStrategyGame.Gameplay
         private InputActionMap _uiActionMap;
         private InputAction _pauseAction;
 
+        private bool _canTeleport = false;
         private bool _isPaused;
         private bool _isCleanedUp;
         private bool _isPlayerInputEnabled;
@@ -53,6 +73,8 @@ namespace SniperStrategyGame.Gameplay
             _eventBusServiceObj.Subscribe<RequestRestartGameplayEvent>(OnRestartGameplayRequested);
             _eventBusServiceObj.Subscribe<RequestExitGameplayEvent>(OnExitGameplayRequested);
             _eventBusServiceObj.Subscribe<TogglePauseButtonVisibilityEvent>(OnTogglePauseButtonVisibilityGameplayStage);
+            _eventBusServiceObj.Subscribe<SwitchToBulletCameraEvent>(OnSwitchToBulletCamera);
+            _eventBusServiceObj.Subscribe<SwitchToPlayerCameraEvent>(OnSwitchToPlayerCamera);
         }
 
         private void UnsubscribeFromEvents()
@@ -62,7 +84,9 @@ namespace SniperStrategyGame.Gameplay
             _eventBusServiceObj.Unsubscribe<RequestResumeGameplayEvent>(OnResumeGameplayRequested);
             _eventBusServiceObj.Unsubscribe<RequestRestartGameplayEvent>(OnRestartGameplayRequested);
             _eventBusServiceObj.Unsubscribe<RequestExitGameplayEvent>(OnExitGameplayRequested);
-            _eventBusServiceObj.Subscribe<TogglePauseButtonVisibilityEvent>(OnTogglePauseButtonVisibilityGameplayStage);
+            _eventBusServiceObj.Unsubscribe<TogglePauseButtonVisibilityEvent>(OnTogglePauseButtonVisibilityGameplayStage);
+            _eventBusServiceObj.Unsubscribe<SwitchToBulletCameraEvent>(OnSwitchToBulletCamera);
+            _eventBusServiceObj.Unsubscribe<SwitchToPlayerCameraEvent>(OnSwitchToPlayerCamera);
         }
 
         private void Awake()
@@ -91,7 +115,11 @@ namespace SniperStrategyGame.Gameplay
 
         private void Start()
         {
+            _originalMapOverviewCamPosition = _mapOverviewCamera.transform.position;
+            _originalMapOverviewCamRotation = _mapOverviewCamera.transform.rotation;
+            _mapOverviewduration = _guideAnimation.length / _guideAnimator.speed;
             StartGameplay();
+            PlayMapOverviewSequence();
         }
 
         private void StartGameplay()
@@ -99,17 +127,12 @@ namespace SniperStrategyGame.Gameplay
             if (_isCleanedUp)
                 return;
 
-            _isStageCompleted = false;
-
+            _isStageCompleted = false;            
             SpawnEnemies();
-
             RaiseUpdateMissionInfoEvent(GetUpdatedMissionInfoText(), _missionGoalData_SO.missionGoalInfo);
             RaiseActivateEnemiesEvent();
-            RaiseActivatePlayerTeleportAbilityEvent();
-            EnablePlayerInput();
+            SetBulletCameraTarget();  
             DisableCursor();
-            _canPauseGameplay = true;
-            RaiseTogglePauseButtonVisibilityEvent(true);
         }
 
         private void SpawnEnemies()
@@ -319,7 +342,9 @@ namespace SniperStrategyGame.Gameplay
             _isPlayerInputEnabled = false;
             _playerInputBeforePause = false;
             _canPauseGameplay = false;
+
             RaiseResetPlayerEvent();
+            SetBulletCameraTarget();
             RaiseTogglePauseButtonVisibilityEvent(false);
             EnableCursor();
 
@@ -339,6 +364,7 @@ namespace SniperStrategyGame.Gameplay
             CleanUpGameplay();
             _isCleanedUp = false;
             StartGameplay();
+            PlayMapOverviewSequence();
         }
 
         private void OnExitGameplayRequested(RequestExitGameplayEvent eventObj)
@@ -354,6 +380,89 @@ namespace SniperStrategyGame.Gameplay
             CleanUpGameplay();
             _isCleanedUp = false;
             _sceneLoaderObj.LoadScene(SceneNameEnum.StageSelection);
+        }
+
+        private void SetBulletCameraTarget()
+        {
+            _bulletSpawnPoint = _playerControllerObj.BulletSpawnPoint;
+            _bulletCamera.Follow = _bulletSpawnPoint;
+            _bulletCamera.LookAt = _bulletSpawnPoint;
+            _bulletCamera.transform.position = _bulletSpawnPoint.position;
+            _bulletCamera.transform.rotation = _bulletSpawnPoint.rotation;
+        }
+
+        private void OnSwitchToBulletCamera(SwitchToBulletCameraEvent eventObj)
+        {
+            if (!_canTeleport)
+            {
+                SetBulletCameraTarget();
+            }
+
+            _bulletCamera.Follow = eventObj.BulletTransform;
+            _bulletCamera.LookAt = eventObj.BulletTransform;
+
+            _playerCamera.Priority = 10;
+            _bulletCamera.Priority = 20;
+        }
+
+        private void OnSwitchToPlayerCamera(SwitchToPlayerCameraEvent eventObj)
+        {
+            _bulletCamera.Follow = null;
+            _bulletCamera.LookAt = null;
+
+            _bulletCamera.Priority = 10;
+            _playerCamera.Priority = 20;
+
+            if (_canTeleport)
+            {
+                StartCoroutine(ResetBulletCameraNextFrame());
+            }
+        }
+
+        private IEnumerator ResetBulletCameraNextFrame()
+        {
+            yield return null;
+            SetBulletCameraTarget();
+        }
+
+        private void ResetCameraPriority()
+        {
+            _mapOverviewCamera.Priority = 20;
+            _playerCamera.Priority = 10;
+            _bulletCamera.Priority = 0;
+        }
+
+        private void PlayMapOverviewSequence()
+        {
+            ResetMapOverviewCamera();
+            _mapOverviewCamera.gameObject.SetActive(true);
+            ResetCameraPriority();            
+            StartCoroutine(MapOverviewSequenceCoroutine(_mapOverviewduration));
+        }
+
+        private IEnumerator MapOverviewSequenceCoroutine(float duration)
+        {
+            yield return new WaitForSeconds(duration);
+            SwitchCameraAfterGuideAnimation();
+            EnablePlayerInput();
+            _canTeleport = true;
+            RaiseActivatePlayerTeleportAbilityEvent();
+            _canPauseGameplay = true;
+            RaiseTogglePauseButtonVisibilityEvent(true);
+        }
+
+        private void SwitchCameraAfterGuideAnimation()
+        {
+            _playerCamera.Priority = 20;
+            _bulletCamera.Priority = 10;
+            _mapOverviewCamera.Priority = 0;
+            _mapOverviewCamera.gameObject.SetActive(false);
+        }
+
+        private void ResetMapOverviewCamera()
+        {
+            _mapOverviewCamera.transform.position = _originalMapOverviewCamPosition;
+            _mapOverviewCamera.transform.rotation = _originalMapOverviewCamRotation;
         }
 
         private void OnTogglePauseButtonVisibilityGameplayStage(TogglePauseButtonVisibilityEvent eventObj)
