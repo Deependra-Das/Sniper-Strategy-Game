@@ -133,6 +133,7 @@ namespace SniperStrategyGame.Gameplay
             RaiseActivateEnemiesEvent();
             SetBulletCameraTarget();  
             DisableCursor();
+            RaiseTogglePauseButtonVisibilityEvent(false);
         }
 
         private void SpawnEnemies()
