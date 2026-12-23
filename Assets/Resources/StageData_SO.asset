@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fc9c355f43bb4a942b4c9fc955941691, type: 3}
+  m_Name: StageData_SO
+  m_EditorClassIdentifier: Assembly-CSharp::StageData_SO
+  stageDataList:
+  - stageType: 1
+    sceneName: 3
+    stageName: Tutorial
+    totalEnemyCount: 0
+    guardEnemyCount: 0
+    patrolEnemyCount: 0
+    shieldEnemyCount: 0
+  - stageType: 0
+    sceneName: 4
+    stageName: Old Sea Port
+    totalEnemyCount: 10
+    guardEnemyCount: 3
+    patrolEnemyCount: 5
+    shieldEnemyCount: 2
+  - stageType: 0
+    sceneName: 5
+    stageName: Shipping Dock
+    totalEnemyCount: 12
+    guardEnemyCount: 5
+    patrolEnemyCount: 5
+    shieldEnemyCount: 2
