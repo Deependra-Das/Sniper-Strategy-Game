@@ -13,31 +13,35 @@ namespace SniperStrategyGame.UI.StageSelection
         [SerializeField] private Transform _stageSelectionButtonContainer;
         [SerializeField] private StageData_SO _stageData_SO;
         [SerializeField] private Button _startStageButton;
+        [SerializeField] private Button _backToMainMenuButton;
 
         private List<StageSelectionButton> _stageSelectionUICardList = new();
         private int _selectedStage = -1;
         private SceneNameEnum _sceneToLoad = SceneNameEnum.Bootstrap;
 
         EventBusService _eventBusServiceObj;
+        SceneLoaderService _sceneLoaderServiceObj;
 
         private void OnEnable() => SubscribeToEvents();
         private void OnDisable() => UnsubscribeToEvents();
 
         private void Awake()
         {
-
+            _sceneLoaderServiceObj = GameManager.Instance.Services.Get<SceneLoaderService>();
             _eventBusServiceObj = GameManager.Instance.Services.Get<EventBusService>();
         }
 
         void SubscribeToEvents()
         {
             _startStageButton.onClick.AddListener(OnStartStageButtonClicked);
+            _backToMainMenuButton.onClick.AddListener(OnBackToMainMenuButtonClicked);
             _eventBusServiceObj.Subscribe<SelectedStageChangedEvent>(OnSelectedStageChanged_UI);
         }
 
         void UnsubscribeToEvents()
         {
             _startStageButton.onClick.RemoveListener(OnStartStageButtonClicked);
+            _backToMainMenuButton.onClick.RemoveListener(OnBackToMainMenuButtonClicked);
             _eventBusServiceObj.Unsubscribe<SelectedStageChangedEvent>(OnSelectedStageChanged_UI);
         }
 
@@ -102,8 +106,12 @@ namespace SniperStrategyGame.UI.StageSelection
 
         private void OnStartStageButtonClicked()
         {
-            Debug.Log("Clicked");
-            GameManager.Instance.Services.Get<SceneLoaderService>().LoadScene(_sceneToLoad);
+            _sceneLoaderServiceObj.LoadScene(_sceneToLoad);
+        }
+
+        private void OnBackToMainMenuButtonClicked()
+        {
+            _sceneLoaderServiceObj.LoadScene(SceneNameEnum.MainMenu);
         }
 
         private void OnDestroy()

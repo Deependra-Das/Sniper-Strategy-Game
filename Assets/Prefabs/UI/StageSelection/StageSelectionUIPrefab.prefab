@@ -536,6 +536,7 @@ MonoBehaviour:
   _stageSelectionButtonContainer: {fileID: 2209141208219985028}
   _stageData_SO: {fileID: 0}
   _startStageButton: {fileID: 1107163277851888546}
+  _backToMainMenuButton: {fileID: 323243858705778790}
 --- !u!1 &5173607382450897009
 GameObject:
   m_ObjectHideFlags: 0
@@ -1056,6 +1057,17 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: f29c1498bf230a04b9b100d73a8736dc, type: 3}
+--- !u!114 &323243858705778790 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8724988296790500886, guid: f29c1498bf230a04b9b100d73a8736dc, type: 3}
+  m_PrefabInstance: {fileID: 9036760942039232112}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
 --- !u!224 &595624450349650123 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 8443426293394947771, guid: f29c1498bf230a04b9b100d73a8736dc, type: 3}
