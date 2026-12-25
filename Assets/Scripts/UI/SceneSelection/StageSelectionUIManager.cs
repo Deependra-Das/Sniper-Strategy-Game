@@ -48,6 +48,7 @@ namespace SniperStrategyGame.UI.StageSelection
 
         private void Start()
         {
+            ToggleStartStageButton(false);
             CreateStageButtons();
         }
 

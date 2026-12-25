@@ -14,6 +14,7 @@ namespace SniperStrategyGame.UI.StageSelection
         [SerializeField] private Button _stageButton;
         [SerializeField] private TMP_Text _stageNameText;
         [SerializeField] private Image _cardBorder;
+        [SerializeField] private Image _cardLockedOverlay;
         [SerializeField] private Color _selectedHighlightColor;
         [SerializeField] private Color _hoverHighlightColor;
         [SerializeField] private TMP_Text _totalEnemyCountText;
@@ -54,7 +55,11 @@ namespace SniperStrategyGame.UI.StageSelection
             _guardEnemyCountText.text = stageData.guardEnemyCount.ToString();
             _patrolEnemyCountText.text = stageData.patrolEnemyCount.ToString();
             _shieldEnemyCountText.text = stageData.shieldEnemyCount.ToString();
-            _cardBorder.gameObject.SetActive(false);
+
+            bool isLocked = stageData.stageType != StageTypeEnum.Tutorial && !GameDataManager.Instance.HasCompletedTutorial;
+            ToggleButtonCardInteraction(!isLocked);
+            ToggleCardLockedOverlay(isLocked);
+            ToggleCardBorder(false);
         }
 
         private void OnSelectStageButtonClicked()
@@ -65,31 +70,51 @@ namespace SniperStrategyGame.UI.StageSelection
         public void SetStageCardUISelectedHighlight(bool value)
         {
             _isSelected = value;
-            _cardBorder.gameObject.SetActive(value);
+            ToggleCardBorder(value);
 
             if (value)
             {
-                _cardBorder.color = _selectedHighlightColor;
+                ChangeCardBorderColor(_selectedHighlightColor);
             }
         }
 
         public void OnPointerEnter(PointerEventData eventData)
         {
-            _cardBorder.gameObject.SetActive(true);
-            _cardBorder.color = _hoverHighlightColor;
+            ToggleCardBorder(true);
+            ChangeCardBorderColor(_hoverHighlightColor);
         }
 
         public void OnPointerExit(PointerEventData eventData)
         {
             if (_isSelected)
             {
-                _cardBorder.gameObject.SetActive(true);
-                _cardBorder.color = _selectedHighlightColor;
+                ToggleCardBorder(true);
+                ChangeCardBorderColor(_selectedHighlightColor);
             }
             else
             {
-                _cardBorder.gameObject.SetActive(false);
+                ToggleCardBorder(false);
             }
+        }
+
+        private void ToggleCardBorder(bool value)
+        {
+            _cardBorder.gameObject.SetActive(value);
+        }
+
+        private void ChangeCardBorderColor(Color color)
+        {
+            _cardBorder.color = color;
+        }
+
+        private void ToggleCardLockedOverlay(bool value)
+        {
+            _cardLockedOverlay.gameObject.SetActive(value);
+        }
+
+        private void ToggleButtonCardInteraction(bool value)
+        {
+            _stageButton.interactable = value;
         }
 
         private void OnDestroy()

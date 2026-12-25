@@ -351,6 +351,7 @@ namespace SniperStrategyGame.Tutorial
 
         private void TutorialCompleted()
         {
+            GameDataManager.Instance.UpdateTutorialCompletionStatus(true);
             Debug.Log("Tutorial Completed");
             RaiseAllTutorialsCompletedEvent();
         }

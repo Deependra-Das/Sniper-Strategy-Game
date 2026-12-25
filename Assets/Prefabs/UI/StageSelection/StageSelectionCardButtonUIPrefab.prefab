@@ -260,6 +260,7 @@ MonoBehaviour:
   _stageButton: {fileID: 8836394755981154592}
   _stageNameText: {fileID: 4090399580457743408}
   _cardBorder: {fileID: 1075618907696222643}
+  _cardLockedOverlay: {fileID: 6599834708318625143}
   _selectedHighlightColor: {r: 0.9529412, g: 0.27450982, b: 0.31764707, a: 1}
   _hoverHighlightColor: {r: 1, g: 1, b: 1, a: 1}
   _totalEnemyCountText: {fileID: 3764236455534784180}
@@ -1148,8 +1149,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: 80}
-  m_SizeDelta: {x: 0, y: -160}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &1338997523698271439
 CanvasRenderer:
@@ -1172,7 +1173,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.21176472, g: 0.21176472, b: 0.21176472, a: 0.2509804}
+  m_Color: {r: 0.19607843, g: 0.19607843, b: 0.19607843, a: 0.39215687}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
